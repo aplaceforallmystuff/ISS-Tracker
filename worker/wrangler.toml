@@ -1,0 +1,10 @@
+name = "iss-api"
+main = "src/index.js"
+compatibility_date = "2024-01-01"
+
+[vars]
+BACKEND_ORIGIN = "https://iss.jimchristian.net/api"
+
+routes = [
+  { pattern = "iss-api.signalovernoise.at/*", zone_name = "signalovernoise.at" }
+]
