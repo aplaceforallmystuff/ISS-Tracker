@@ -43,3 +43,28 @@ export function formatVelocity(vel) {
   if (vel == null) return '--';
   return `${Math.round(vel).toLocaleString('en-US')} km/h`;
 }
+
+/**
+ * Format an ISO date string for pass prediction display.
+ * Returns "Today HH:MM", "Tomorrow HH:MM", or "Day, Mon DD HH:MM".
+ * @param {string} isoString - ISO 8601 date string
+ * @returns {string}
+ */
+export function formatPassTime(isoString) {
+  if (!isoString) return '--';
+  const date = new Date(isoString);
+  const now = new Date();
+
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const target = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
+  const time = date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
+  if (target.getTime() === today.getTime()) return `Today ${time}`;
+  if (target.getTime() === tomorrow.getTime()) return `Tomorrow ${time}`;
+
+  const day = date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  return `${day} ${time}`;
+}
