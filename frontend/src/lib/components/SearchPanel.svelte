@@ -1,4 +1,5 @@
 <script>
+  import { tick } from 'svelte';
   import { activePanel } from '../stores/ui.js';
   import { userLocation, passes, passesLoading, passesError } from '../stores/location.js';
   import { geocodeLocation } from '../services/geocode.js';
@@ -7,6 +8,7 @@
   let query = '';
   let searching = false;
   let error = null;
+  let searchInput;
 
   async function handleSearch() {
     if (!query.trim()) return;
@@ -66,10 +68,18 @@
   function handleKeydown(e) {
     if (e.key === 'Enter') handleSearch();
   }
+
+  // Focus input when panel opens
+  activePanel.subscribe(async (v) => {
+    if (v === 'search') {
+      await tick();
+      if (searchInput) searchInput.focus();
+    }
+  });
 </script>
 
 {#if $activePanel === 'search'}
-  <div class="search-panel glass-panel" role="dialog" aria-label="Find location">
+  <section class="search-panel glass-panel" aria-label="Find location" tabindex="-1">
     <span class="label">Find Location</span>
     <div class="divider"></div>
 
@@ -78,7 +88,9 @@
         class="search-input"
         type="text"
         placeholder="Enter city..."
+        aria-label="City or location name"
         bind:value={query}
+        bind:this={searchInput}
         on:keydown={handleKeydown}
         disabled={searching}
       />
@@ -108,7 +120,7 @@
         <span class="location-name">{$userLocation.name}</span>
       </div>
     {/if}
-  </div>
+  </section>
 {/if}
 
 <style>
@@ -159,6 +171,11 @@
 
   .search-input:focus {
     border-color: var(--accent);
+  }
+
+  .search-input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 
   .search-btn {

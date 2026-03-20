@@ -39,7 +39,7 @@
   }
 </script>
 
-<div class="utility-bar">
+<nav class="utility-bar" aria-label="Map controls">
   {#if !isPipVisible}
     <button
       class="glass-circle live-btn"
@@ -76,7 +76,7 @@
     on:click={openShare}
     aria-label="Share"
   >&#x2197;</button>
-</div>
+</nav>
 
 <style>
   .utility-bar {

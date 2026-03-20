@@ -27,16 +27,17 @@
 </script>
 
 {#if isVisible}
-  <div
+  <aside
     class="pip-window glass-panel"
     class:expanded={isExpanded}
+    aria-label="Live stream player"
     use:draggable
     transition:fly={{ y: -20, duration: 250 }}
   >
     <div class="pip-header">
       <span class="live-dot"></span>
       <span class="live-label">LIVE</span>
-      <button class="stream-name" on:click={cycleStream}>
+      <button class="stream-name" on:click={cycleStream} aria-label="Switch stream, currently {currentStream.name}">
         {currentStream.name}
       </button>
     </div>
@@ -59,7 +60,7 @@
         \u2715
       </button>
     </div>
-  </div>
+  </aside>
 {/if}
 
 <style>

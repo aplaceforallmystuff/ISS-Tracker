@@ -1,4 +1,5 @@
 <script>
+  import { onDestroy, tick } from 'svelte';
   import { showShareModal } from '../stores/ui.js';
   import { fade, fly } from 'svelte/transition';
 
@@ -7,14 +8,61 @@
 
   let copied = false;
   let copyTimeout;
+  let previouslyFocused = null;
+  let dialogCard;
 
   function close() {
     showShareModal.set(false);
+    // Return focus to element that triggered the modal
+    if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
+      previouslyFocused.focus();
+      previouslyFocused = null;
+    }
   }
 
   function handleBackdropClick(e) {
     if (e.target === e.currentTarget) close();
   }
+
+  // Focus trap: cycle Tab within the modal
+  function handleKeydown(e) {
+    if (e.key === 'Escape') {
+      close();
+      return;
+    }
+    if (e.key !== 'Tab' || !dialogCard) return;
+    const focusable = dialogCard.querySelectorAll(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    );
+    if (focusable.length === 0) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (e.shiftKey) {
+      if (document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      }
+    } else {
+      if (document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  }
+
+  // Move focus into modal on open
+  const unsub = showShareModal.subscribe(async (open) => {
+    if (open) {
+      previouslyFocused = document.activeElement;
+      await tick();
+      if (dialogCard) {
+        const firstBtn = dialogCard.querySelector('button');
+        if (firstBtn) firstBtn.focus();
+      }
+    }
+  });
+
+  onDestroy(unsub);
 
   function shareTwitter() {
     const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(SHARE_TEXT)}&url=${encodeURIComponent(SHARE_URL)}`;
@@ -53,14 +101,17 @@
 
 {#if $showShareModal}
   <!-- svelte-ignore a11y-click-events-have-key-events -->
+  <!-- svelte-ignore a11y-interactive-supports-focus -->
   <div
     class="share-overlay"
     role="dialog"
-    aria-label="Share"
+    aria-modal="true"
+    aria-label="Share ISS tracker"
     on:click={handleBackdropClick}
+    on:keydown={handleKeydown}
     transition:fade={{ duration: 200 }}
   >
-    <div class="share-card glass-panel" transition:fly={{ y: 40, duration: 300 }}>
+    <div class="share-card glass-panel" bind:this={dialogCard} transition:fly={{ y: 40, duration: 300 }}>
       <div class="share-header">
         <span class="label">SHARE</span>
         <button class="close-btn" on:click={close} aria-label="Close share modal">&times;</button>

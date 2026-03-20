@@ -16,6 +16,18 @@
 
   let flashTimeouts = [];
 
+  // Throttled screen reader announcements (every ~10s)
+  let srText = '';
+  let lastAnnounce = 0;
+  const ANNOUNCE_INTERVAL = 10000;
+
+  function announcePosition(pos) {
+    const now = Date.now();
+    if (now - lastAnnounce < ANNOUNCE_INTERVAL) return;
+    lastAnnounce = now;
+    srText = `ISS position: latitude ${formatLat(pos.latitude)}, longitude ${formatLng(pos.longitude)}, altitude ${formatAltitude(pos.altitude)}, velocity ${formatVelocity(pos.velocity)}`;
+  }
+
   function triggerFlash(setter) {
     setter(true);
     const t = setTimeout(() => setter(false), 200);
@@ -31,6 +43,7 @@
       if (value.velocity !== position.velocity) triggerFlash(v => velUpdating = v);
     }
     position = value;
+    if (value) announcePosition(value);
 
     // Reset stale timer on new data
     staleSeconds = 0;
@@ -71,14 +84,17 @@
   $: visibilityIcon = isDaylight ? '\u2600' : '\u263E';
 </script>
 
-<div class="telemetry-card glass-panel" class:stale={isStale}>
+<section class="telemetry-card glass-panel" class:stale={isStale} aria-label="ISS telemetry">
+  <!-- Screen reader live region (throttled to ~10s updates) -->
+  <div class="sr-only" aria-live="polite" aria-atomic="true">{srText}</div>
+
   <!-- Compact mobile bar -->
   <div class="telemetry-compact">
     {#if position}
-      <span class="status-dot" class:pulsing={dotPulsing} style="background: {dotColor};"></span>
+      <span class="status-dot" class:pulsing={dotPulsing} style="background: {dotColor};" aria-hidden="true"></span>
       <span class="mono">LAT {formatLat(position.latitude)} | LNG {formatLng(position.longitude)} | ALT {formatAltitude(position.altitude)}</span>
     {:else}
-      <span class="status-dot" class:pulsing={dotPulsing} style="background: {dotColor};"></span>
+      <span class="status-dot" class:pulsing={dotPulsing} style="background: {dotColor};" aria-hidden="true"></span>
       <span class="mono">--</span>
     {/if}
   </div>
@@ -87,7 +103,7 @@
   <div class="telemetry-detailed">
     <!-- Header -->
     <div class="header">
-      <span class="status-dot" class:pulsing={dotPulsing} style="background: {dotColor};"></span>
+      <span class="status-dot" class:pulsing={dotPulsing} style="background: {dotColor};" aria-hidden="true"></span>
       <span class="label">{titleText}</span>
     </div>
 
@@ -138,9 +154,21 @@
       </div>
     {/if}
   </div>
-</div>
+</section>
 
 <style>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
   .telemetry-card {
     position: fixed;
     top: 24px;

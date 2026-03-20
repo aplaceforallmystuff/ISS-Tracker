@@ -1,8 +1,19 @@
 <script>
+  import { tick } from 'svelte';
   import { activePanel } from '../stores/ui.js';
   import { passes, passesLoading, passesError, userLocation } from '../stores/location.js';
   import { api } from '../services/api.js';
   import { formatPassTime } from '../utils/format.js';
+
+  let panelEl;
+
+  // Focus panel when it opens
+  activePanel.subscribe(async (v) => {
+    if (v === 'passes') {
+      await tick();
+      if (panelEl) panelEl.focus();
+    }
+  });
 
   function retry() {
     const loc = /** @type {{ lat: number, lng: number }} */ ($userLocation);
@@ -46,7 +57,7 @@
 </script>
 
 {#if $activePanel === 'passes'}
-  <div class="passes-panel glass-panel" role="dialog" aria-label="ISS pass predictions">
+  <section class="passes-panel glass-panel" aria-label="ISS pass predictions" tabindex="-1" bind:this={panelEl}>
     <span class="label">ISS Passes</span>
 
     {#if $userLocation}
@@ -91,7 +102,7 @@
       </ul>
       <button class="action-btn" on:click={changeLocation}>Change Location</button>
     {/if}
-  </div>
+  </section>
 {/if}
 
 <style>

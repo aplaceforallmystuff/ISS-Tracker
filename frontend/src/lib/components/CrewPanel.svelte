@@ -1,7 +1,10 @@
 <script>
+  import { tick } from 'svelte';
   import { activePanel } from '../stores/ui.js';
   import { crewData, crewLoading, crewError } from '../stores/crew.js';
   import { api } from '../services/api.js';
+
+  let panelEl;
 
   function retry() {
     crewLoading.set(true);
@@ -11,10 +14,18 @@
       .catch(e => crewError.set(e.message))
       .finally(() => crewLoading.set(false));
   }
+
+  // Focus panel when it opens
+  activePanel.subscribe(async (v) => {
+    if (v === 'crew') {
+      await tick();
+      if (panelEl) panelEl.focus();
+    }
+  });
 </script>
 
 {#if $activePanel === 'crew'}
-  <div class="crew-panel glass-panel" role="dialog" aria-label="Current crew">
+  <section class="crew-panel glass-panel" aria-label="Current crew" tabindex="-1" bind:this={panelEl}>
     <span class="label">Current Crew</span>
     <div class="divider"></div>
 
@@ -41,7 +52,7 @@
       </ul>
       <div class="summary label">{$crewData.count} crew aboard</div>
     {/if}
-  </div>
+  </section>
 {/if}
 
 <style>
