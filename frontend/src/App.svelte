@@ -12,6 +12,7 @@
   import { theme } from './lib/stores/ui.js';
   import { get } from 'svelte/store';
   import UtilityBar from './lib/components/UtilityBar.svelte';
+  import PipStream from './lib/components/PipStream.svelte';
 
   onMount(() => {
     const t = get(theme);
@@ -33,4 +34,5 @@
 <CrewPanel />
 <PassesPanel />
 <SearchPanel />
+<PipStream />
 <UtilityBar />
