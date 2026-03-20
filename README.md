@@ -1,172 +1,103 @@
-# ISS Live Tracker 🛰️
+# ISS Mission Control
 
-A real-time International Space Station (ISS) tracker with live Earth views from space. Track the ISS position, watch live footage from onboard cameras, and find out when you can see it from your location.
+Real-time International Space Station tracker with live telemetry, orbital pass predictions, and NASA video feeds on an immersive full-screen map.
+
+[![Live](https://img.shields.io/badge/Live-iss.jimchristian.net-00d4aa)](https://iss.jimchristian.net)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Svelte](https://img.shields.io/badge/Svelte-5-FF3E00?logo=svelte&logoColor=white)](https://svelte.dev)
 
 ## About
-This is a fun vibe-coded project with Claude Opus 4. After stargazing with my kids one night, I wanted them to be able to see where the ISS was as well as a live video feed on one device without having a satellite tracking app in one hand and a device with YouTube in the other.
 
-![ISS Live Tracker Preview](https://img.shields.io/badge/Live-Demo-brightgreen)
-![License](https://img.shields.io/badge/license-MIT-blue)
-![HTML5](https://img.shields.io/badge/HTML5-E34C26?logo=html5&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
+After stargazing with my kids one night, I wanted a single screen that showed where the ISS was and a live view from its cameras — without juggling a satellite tracking app and YouTube. This started as a vanilla JS prototype and evolved into a production app with its own backend computing real orbital mechanics.
 
-## 🌟 Features
+**Live at [iss.jimchristian.net](https://iss.jimchristian.net)**
 
-### Real-Time Tracking
-- **Live ISS Position** - Updates every 2 seconds with current coordinates, displayed in the stats panel
-- **Orbital Trajectory** - Visual path showing where the ISS has been and where it's going
-- **Flight Statistics** - Current altitude and velocity, displayed in the stats panel
-- **Sunlight Indicator** - Shows if the ISS is currently in daylight or eclipse
-- **Auto-Follow Mode** - Keep the ISS centred on screen as it moves
+## Features
 
-### Live Video Stream
-- **NASA Live Feed** - Direct stream from ISS cameras showing Earth views (single source)
-- **Full HD Support** - Watch Earth from space in high definition
+- **Real-time ISS position** via WebSocket, updated every 2 seconds
+- **Own orbital data** — ISS position computed from TLE data using satellite.js SGP4 propagation (no third-party position API dependency)
+- **Real pass predictions** — actual orbital mechanics, not approximations. Enter your location and see when the ISS will be visible overhead
+- **Immersive full-screen map** — glassmorphic floating panels over a dark CartoDB map. No traditional app chrome
+- **Live NASA stream** — picture-in-picture window, draggable and collapsible
+- **Crew information** — current ISS crew roster
+- **Dark and light themes**
+- **Responsive** — desktop, tablet, and mobile layouts
+- **Keyboard shortcuts** — F (follow), C (crew), P (passes), / (search), Esc (close)
 
-### Pass Predictions
-- **Location Detection** - Use GPS or search for any location worldwide
-- **Visible Pass Times** - Find out when the ISS will fly over your area
-- **Pass Quality Ratings** - See which passes will be best for viewing
-- **Detailed Information** - Duration, maximum elevation, and direction
+## Architecture
 
-### Modern UI/UX
-- **Dark & Light Modes** - Toggle between dark and light themes
-- **Responsive Design** - Works on desktop, tablet, and mobile
-- **Smooth Animations** - Professional transitions and effects
-- **Keyboard Shortcuts** - Quick access to key features
-
-## 🚀 Quick Start
-
-### Option 1: Direct Use
-Simply open `index.html` in a modern web browser. No installation or server required!
-
-```bash
-git clone https://github.com/yourusername/iss-live-tracker.git
-cd iss-live-tracker
-open index.html  # On macOS
-# or
-start index.html  # On Windows
-# or
-xdg-open index.html  # On Linux
+```
+Browser (Svelte SPA)
+    |
+    |-- WebSocket (direct) --> VPS Backend (Node.js, Docker)
+    |                            |-- TLE fetch (CelesTrak, every 6h)
+    |-- REST ----------------->  |-- ISS position (satellite.js SGP4)
+                                 |-- Pass predictions
+                                 |-- Crew data (open-notify)
 ```
 
-### Option 2: Local Server (Recommended)
-For best performance and to avoid any CORS issues:
+- **Frontend:** Svelte 5 + Vite, Leaflet.js map, deployed to VPS via nginx
+- **Backend:** Node.js + Fastify + satellite.js, Dockerized on IONOS VPS
+- **Edge cache:** Cloudflare Worker with route-specific TTLs (optional layer)
+
+## Development
+
+### Frontend
 
 ```bash
-# Python 3
-python -m http.server 8000
-
-# Python 2
-python -m SimpleHTTPServer 8000
-
-# Node.js
-npx http-server
-
-# Then open http://localhost:8000 in your browser
+cd frontend
+npm install
+npm run dev       # http://localhost:5173
+npm run build     # Production build to dist/
 ```
 
-## 📱 Deployment
+### Backend
 
-### GitHub Pages (Free)
-1. Fork this repository
-2. Go to Settings → Pages
-3. Select "Deploy from a branch"
-4. Choose `main` branch and `/ (root)`
-5. Your site will be live at `https://[username].github.io/iss-live-tracker`
+```bash
+cd backend
+npm install
+npm run dev       # http://localhost:3848
+npm test          # 27 tests
+```
 
-### Netlify (Free)
-1. Visit [netlify.com](https://netlify.com)
-2. Drag and drop the project folder
-3. Your site will be instantly deployed with HTTPS
+### Environment
 
-### Vercel (Free)
-1. Install Vercel CLI: `npm i -g vercel`
-2. Run `vercel` in the project directory
-3. Follow the prompts to deploy
+Create `frontend/.env`:
+```
+VITE_API_URL=https://iss.jimchristian.net/api
+VITE_WS_URL=wss://iss.jimchristian.net/ws
+```
 
-## 🎮 Controls
+For local development, point at a local backend:
+```
+VITE_API_URL=http://localhost:3848
+VITE_WS_URL=ws://localhost:3848/ws
+```
 
-### Buttons
-- **Stats** - Toggle statistics panel with mission data
-- **Follow ISS** - Auto-centre map on ISS position
-- **Fullscreen** - Enter immersive fullscreen mode
-- **Share** - Share the app on social media
-- **Light/Dark Mode** - Toggle between light and dark themes
+## Deployment
 
-### Keyboard Shortcuts
-- `F` - Toggle follow mode
-- `S` - Toggle stats panel
-- `ESC` - Exit fullscreen
+```bash
+./deploy.sh           # Build + deploy frontend to VPS
+./deploy-backend.sh   # Deploy backend Docker container to VPS
+```
 
-## 🛠️ Technical Details
+## Tech Stack
 
-### APIs Used
-- **WhereTheISS.at API** - Real-time ISS position data
-- **YouTube Embed API** - NASA live stream integration
+| Layer | Technology |
+|-------|-----------|
+| Frontend | Svelte 5, Vite, Leaflet.js, anime.js |
+| Backend | Node.js, Fastify, satellite.js |
+| Infrastructure | Docker, nginx, IONOS VPS |
+| Edge cache | Cloudflare Workers |
 
-### Technologies
-- **Leaflet.js** - Interactive mapping library
-- **HTML5 Geolocation** - GPS/location detection
-- **Vanilla JavaScript** - No framework dependencies
-- **External CSS/JS** - Styles and scripts are now in separate files (`style.css`, `script.js`)
+## License
 
-### Browser Support
-- Chrome/Edge 88+
-- Firefox 85+
-- Safari 14+
-- Mobile browsers (iOS Safari, Chrome Android)
+MIT - see [LICENSE](LICENSE)
 
-## 📊 Data Sources
+## Acknowledgements
 
-- **ISS Position**: Real-time telemetry from WhereTheISS.at
-- **Live Video**: NASA's official YouTube channel
-- **Map Tiles**: CartoDB Dark Matter (dark mode) and Positron (light mode) via OpenStreetMap
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request. For major changes, please open an issue first to discuss what you would like to change.
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## 📝 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- NASA for providing the live ISS video feed
-- WhereTheISS.at for the position tracking API
-- OpenStreetMap contributors for mapping data
-- Leaflet.js team for the excellent mapping library
-
-## 🐛 Known Issues
-
-- YouTube embed may require unmuting on some browsers due to autoplay policies
-- Location search requires internet connection for geocoding
-
-## 🔮 Future Enhancements
-
-- [ ] Implement accurate SGP4/SDP4 orbital propagation
-- [ ] Add ISS crew information display
-- [ ] Include amateur radio frequencies for ISS communication
-- [ ] Add notifications for upcoming visible passes
-- [ ] Support for tracking other satellites
-
-- [ ] Historical pass data and statistics
-- [ ] Weather overlay for viewing conditions
-
-## 📧 Contact
-
-Created by Jim Christian - feel free to contact me!
-
-Project Link: [https://github.com/aplaceforallmystuff/ISS-Tracker](https://github.com/aplaceforallmystuff/ISS-Tracker)
-
----
-
-⭐ Star this repo if you find it useful!
+- [CelesTrak](https://celestrak.org) for TLE orbital data
+- [satellite.js](https://github.com/shashwatak/satellite-js) for SGP4 propagation
+- NASA for the live ISS video feeds
+- [OpenStreetMap](https://www.openstreetmap.org) and [CARTO](https://carto.com) for map tiles
+- [Leaflet.js](https://leafletjs.com) for the mapping library

@@ -4,52 +4,70 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-ISS Live Tracker is a real-time International Space Station tracker with live Earth views from space. It's a vanilla JavaScript web app with no build system or dependencies to install - just open `index.html` in a browser.
+ISS Mission Control is a real-time ISS tracker deployed at https://iss.jimchristian.net. Svelte 5 frontend with a Node.js backend that computes ISS position from TLE data using satellite.js SGP4 propagation.
 
 ## Running the App
 
+### Frontend (Svelte + Vite)
 ```bash
-# Option 1: Direct file (may have CORS issues)
-open index.html
-
-# Option 2: Local server (recommended)
-python -m http.server 8000
-# Then visit http://localhost:8000
+cd frontend
+npm install
+npm run dev       # http://localhost:5173
+npm run build     # Production build
 ```
 
-No build step, tests, or linting configured.
+### Backend (Node.js + Fastify)
+```bash
+cd backend
+npm install
+npm run dev       # http://localhost:3848 (--watch mode)
+npm test          # 27 tests via vitest
+```
+
+### Environment
+Frontend expects `VITE_API_URL` and `VITE_WS_URL` in `frontend/.env` (see `.env.example`).
 
 ## Architecture
 
-### File Structure
-- `index.html` - Main HTML with inline styles for critical CSS
-- `script.js` - All JavaScript logic (single file, ~500 lines)
-- `style.css` - Additional styles (also duplicated in index.html `<style>` block)
-- `manifest.json` - PWA manifest
-
-### External Dependencies (loaded via CDN)
-- **Leaflet.js** - Interactive 2D map (`https://unpkg.com/leaflet@1.9.4`)
-
-### Key APIs
-- **WhereTheISS.at API** (`https://api.wheretheiss.at/v1/satellites/25544`) - Real-time ISS position, updated every 2 seconds
-- **Nominatim** (`https://nominatim.openstreetmap.org/search`) - Location geocoding for pass predictions
-- **YouTube Embed** - NASA live stream integration
+### Directory Structure
+```
+backend/           Node.js API + WebSocket server (Docker)
+  src/index.js     Fastify server with REST routes + WS broadcast
+  src/services/    TLE fetcher, position computation, pass predictions, crew, region lookup
+  src/tests/       vitest tests
+frontend/          Svelte 5 SPA (Vite)
+  src/App.svelte   Root component
+  src/lib/components/  Map, TelemetryCard, ActionPills, panels, PipStream, etc.
+  src/lib/stores/      Svelte stores (iss, crew, location, ui, stream)
+  src/lib/services/    WebSocket client, REST API client, geocoding
+  src/lib/utils/       Formatting, keyboard shortcuts, draggable action
+worker/            Cloudflare Worker (edge cache proxy, not yet deployed)
+infra/nginx/       VPS nginx site config
+```
 
 ### Data Flow
-1. `startTracking()` initializes a 2-second interval calling `updateISSPosition()`
-2. Position data updates: marker location, orbit lines, UI statistics
-3. Map uses CartoDB tiles (dark/light themes via `data-theme` attribute)
+1. Backend fetches TLE from CelesTrak every 6 hours
+2. satellite.js SGP4 computes ISS position every second
+3. WebSocket pushes position to all connected clients every 2 seconds
+4. Frontend falls back to REST polling if WebSocket fails
+5. Pass predictions computed on VPS via SGP4 propagation
 
-### Theme System
-- Controlled via `html[data-theme="light"]` attribute
-- `setTheme()` updates: CSS variables, map tiles (`updateBaseLayer()`), orbit line colors (`updateOrbitColors()`)
-- Theme persists in `localStorage`
+### Key APIs
+- **CelesTrak** — TLE orbital data (fetched server-side)
+- **open-notify.org** — ISS crew roster
+- **Nominatim** — Forward geocoding for location search (client-side)
 
-### Pass Predictions
-Current implementation uses simplified approximations (random values), not real orbital mechanics. README notes SGP4/SDP4 propagation as future enhancement.
+### Infrastructure
+- **Frontend:** nginx on IONOS VPS at `/var/www/iss.jimchristian.net/`
+- **Backend:** Docker container on port 3848, nginx reverse proxy at `/api/` and `/ws`
+- **DNS:** Cloudflare (jimchristian.net zone), A record for `iss` subdomain
+- **SSL:** Let's Encrypt wildcard cert (`*.jimchristian.net`)
+- **Deploy:** `./deploy.sh` (frontend), `./deploy-backend.sh` (backend)
 
 ## Code Patterns
 
-- Global variables at top of `script.js` (no modules)
-- Functions exposed to global scope for `onclick` handlers in HTML
-- Orbit visualization: past trajectory stored in `currentOrbitPoints[]` array, future calculated via `calculateFutureOrbit()`
+- Svelte 5 with `$store` syntax for reactive state
+- Glassmorphic design system via CSS custom properties (dark/light themes)
+- All UI floats over full-screen Leaflet map — no traditional app chrome
+- WebSocket with exponential backoff reconnection (max 10 attempts, then REST fallback)
+- Visibility API disconnects WebSocket when tab is hidden
