@@ -72,58 +72,72 @@
 </script>
 
 <div class="telemetry-card glass-panel" class:stale={isStale}>
-  <!-- Header -->
-  <div class="header">
-    <span class="status-dot" class:pulsing={dotPulsing} style="background: {dotColor};"></span>
-    <span class="label">{titleText}</span>
+  <!-- Compact mobile bar -->
+  <div class="telemetry-compact">
+    {#if position}
+      <span class="status-dot" class:pulsing={dotPulsing} style="background: {dotColor};"></span>
+      <span class="mono">LAT {formatLat(position.latitude)} | LNG {formatLng(position.longitude)} | ALT {formatAltitude(position.altitude)}</span>
+    {:else}
+      <span class="status-dot" class:pulsing={dotPulsing} style="background: {dotColor};"></span>
+      <span class="mono">--</span>
+    {/if}
   </div>
 
-  {#if position}
-    <!-- Coordinates -->
-    <div class="coordinates">
-      <span class="mono value-flash" class:updating={latUpdating}>{formatLat(position.latitude)}</span>
-      <span class="mono value-flash" class:updating={lngUpdating}>{formatLng(position.longitude)}</span>
+  <!-- Detailed desktop layout -->
+  <div class="telemetry-detailed">
+    <!-- Header -->
+    <div class="header">
+      <span class="status-dot" class:pulsing={dotPulsing} style="background: {dotColor};"></span>
+      <span class="label">{titleText}</span>
     </div>
 
-    <!-- Stats -->
-    <div class="stat-row">
-      <span class="label">ALT</span>
-      <span class="mono value-flash" class:updating={altUpdating}>{formatAltitude(position.altitude)}</span>
-    </div>
-    <div class="stat-row">
-      <span class="label">VEL</span>
-      <span class="mono value-flash" class:updating={velUpdating}>{formatVelocity(position.velocity)}</span>
-    </div>
+    {#if position}
+      <!-- Coordinates -->
+      <div class="coordinates">
+        <span class="mono value-flash" class:updating={latUpdating}>{formatLat(position.latitude)}</span>
+        <span class="mono value-flash" class:updating={lngUpdating}>{formatLng(position.longitude)}</span>
+      </div>
 
-    <!-- Visibility & Region -->
-    <div class="meta">
-      <span class="visibility-line">{visibilityIcon} {visibilityText}</span>
-      {#if position.region}
-        <span class="region-line">Over: {position.region}</span>
+      <!-- Stats -->
+      <div class="stat-row">
+        <span class="label">ALT</span>
+        <span class="mono value-flash" class:updating={altUpdating}>{formatAltitude(position.altitude)}</span>
+      </div>
+      <div class="stat-row">
+        <span class="label">VEL</span>
+        <span class="mono value-flash" class:updating={velUpdating}>{formatVelocity(position.velocity)}</span>
+      </div>
+
+      <!-- Visibility & Region -->
+      <div class="meta">
+        <span class="visibility-line">{visibilityIcon} {visibilityText}</span>
+        {#if position.region}
+          <span class="region-line">Over: {position.region}</span>
+        {/if}
+      </div>
+
+      {#if isStale && staleSeconds > 0}
+        <div class="stale-notice">Last update: {staleSeconds}s ago</div>
       {/if}
-    </div>
-
-    {#if isStale && staleSeconds > 0}
-      <div class="stale-notice">Last update: {staleSeconds}s ago</div>
+    {:else}
+      <!-- Loading state -->
+      <div class="coordinates loading-pulse">
+        <span class="mono">--</span>
+        <span class="mono">--</span>
+      </div>
+      <div class="stat-row loading-pulse">
+        <span class="label">ALT</span>
+        <span class="mono">--</span>
+      </div>
+      <div class="stat-row loading-pulse">
+        <span class="label">VEL</span>
+        <span class="mono">--</span>
+      </div>
+      <div class="meta loading-pulse">
+        <span class="mono">--</span>
+      </div>
     {/if}
-  {:else}
-    <!-- Loading state -->
-    <div class="coordinates loading-pulse">
-      <span class="mono">--</span>
-      <span class="mono">--</span>
-    </div>
-    <div class="stat-row loading-pulse">
-      <span class="label">ALT</span>
-      <span class="mono">--</span>
-    </div>
-    <div class="stat-row loading-pulse">
-      <span class="label">VEL</span>
-      <span class="mono">--</span>
-    </div>
-    <div class="meta loading-pulse">
-      <span class="mono">--</span>
-    </div>
-  {/if}
+  </div>
 </div>
 
 <style>
@@ -134,6 +148,25 @@
     z-index: var(--z-telemetry);
     width: 260px;
     padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .telemetry-compact {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .telemetry-compact .mono {
+    font-size: 12px;
+  }
+
+  .telemetry-detailed {
     display: flex;
     flex-direction: column;
     gap: 12px;

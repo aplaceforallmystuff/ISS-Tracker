@@ -300,6 +300,104 @@ body {
 }
 
 /* ============================================================
+   Responsive — Tablet (≤1024px)
+   ============================================================ */
+@media (max-width: 1024px) {
+  /* Slightly narrower telemetry card */
+  .telemetry-card {
+    width: 240px;
+    padding: 14px;
+  }
+
+  /* Smaller PiP window */
+  .pip-window {
+    width: 240px;
+  }
+
+  .pip-window.expanded {
+    width: 420px;
+  }
+}
+
+/* ============================================================
+   Responsive — Mobile (≤768px)
+   ============================================================ */
+@media (max-width: 768px) {
+  /* --- Telemetry: compact horizontal bar --- */
+  .telemetry-card {
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    padding: 8px 12px;
+    gap: 0;
+  }
+
+  .telemetry-detailed {
+    display: none !important;
+  }
+
+  .telemetry-compact {
+    display: flex !important;
+  }
+
+  /* --- Panels: bottom sheets --- */
+  .crew-panel,
+  .passes-panel,
+  .search-panel {
+    bottom: 60px !important;
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    max-height: 60vh !important;
+    border-radius: 12px 12px 0 0;
+  }
+
+  /* --- Action pills: icons only, no labels --- */
+  .glass-pill {
+    padding: 6px 12px;
+    font-size: 16px;
+  }
+
+  .pill-label {
+    display: none;
+  }
+
+  /* --- Utility bar: smaller circles --- */
+  .glass-circle {
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
+  }
+
+  /* --- Reduce spacing for bottom controls --- */
+  .action-pills,
+  .utility-bar {
+    bottom: 12px;
+  }
+
+  .action-pills {
+    left: 12px;
+  }
+
+  .utility-bar {
+    right: 12px;
+  }
+
+  /* --- PiP: smaller --- */
+  .pip-window {
+    width: 200px;
+    top: auto;
+    bottom: 60px;
+    right: 12px;
+  }
+
+  .pip-window.expanded {
+    width: 280px;
+  }
+}
+
+/* ============================================================
    Reduced Motion
    ============================================================ */
 @media (prefers-reduced-motion: reduce) {
