@@ -4,6 +4,7 @@ server {
 
     ssl_certificate /etc/letsencrypt/live/jimchristian.net-0001/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/jimchristian.net-0001/privkey.pem;
+    include /etc/nginx/snippets/ssl-params.conf;
 
     # Frontend static files
     root /var/www/iss.jimchristian.net;
@@ -15,7 +16,7 @@ server {
 
     # Backend API (CF Worker proxies to this)
     location /api/ {
-        proxy_pass http://127.0.0.1:3847/;
+        proxy_pass http://127.0.0.1:3848/;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";
@@ -25,7 +26,7 @@ server {
 
     # WebSocket endpoint (direct from browser)
     location /ws {
-        proxy_pass http://127.0.0.1:3847/ws;
+        proxy_pass http://127.0.0.1:3848/ws;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";
