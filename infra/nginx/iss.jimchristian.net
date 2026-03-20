@@ -1,0 +1,41 @@
+server {
+    listen 443 ssl http2;
+    server_name iss.jimchristian.net;
+
+    ssl_certificate /etc/letsencrypt/live/jimchristian.net-0001/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/jimchristian.net-0001/privkey.pem;
+
+    # Frontend static files
+    root /var/www/iss.jimchristian.net;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    # Backend API (CF Worker proxies to this)
+    location /api/ {
+        proxy_pass http://127.0.0.1:3847/;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    # WebSocket endpoint (direct from browser)
+    location /ws {
+        proxy_pass http://127.0.0.1:3847/ws;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_read_timeout 86400;
+    }
+}
+
+server {
+    listen 80;
+    server_name iss.jimchristian.net;
+    return 301 https://$host$request_uri;
+}
