@@ -1,0 +1,12 @@
+services:
+  iss-backend:
+    build: .
+    container_name: iss-backend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3847:3847"
+    environment:
+      - NODE_ENV=production
+      - PORT=3847
+    volumes:
+      - ./data:/app/data
