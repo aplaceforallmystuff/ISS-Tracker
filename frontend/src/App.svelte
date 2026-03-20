@@ -1,5 +1,6 @@
 <script>
   import { onMount, onDestroy } from 'svelte';
+  import { fade, fly } from 'svelte/transition';
   import Map from './lib/components/Map.svelte';
   import TelemetryCard from './lib/components/TelemetryCard.svelte';
   import ActionPills from './lib/components/ActionPills.svelte';
@@ -10,6 +11,7 @@
   import { connect } from './lib/services/websocket.js';
   import { api } from './lib/services/api.js';
   import { crewData, crewLoading, crewError } from './lib/stores/crew.js';
+  import { issPosition } from './lib/stores/iss.js';
   import { theme } from './lib/stores/ui.js';
   import { get } from 'svelte/store';
   import UtilityBar from './lib/components/UtilityBar.svelte';
@@ -37,12 +39,30 @@
   });
 </script>
 
+{#if !$issPosition}
+  <div class="loading-screen" transition:fade={{ duration: 500 }}>
+    <div class="loader-icon">◉</div>
+    <div class="loading-text">Establishing uplink...</div>
+  </div>
+{/if}
+
 <Map />
-<TelemetryCard />
-<ActionPills />
-<CrewPanel />
-<PassesPanel />
-<SearchPanel />
-<PipStream />
-<UtilityBar />
-<ShareModal />
+
+{#if $issPosition}
+  <div in:fly={{ x: -30, duration: 400, delay: 100 }}>
+    <TelemetryCard />
+  </div>
+  <div in:fly={{ y: 20, duration: 400, delay: 200 }}>
+    <ActionPills />
+  </div>
+  <CrewPanel />
+  <PassesPanel />
+  <SearchPanel />
+  <div in:fly={{ x: 30, duration: 400, delay: 200 }}>
+    <PipStream />
+  </div>
+  <div in:fly={{ y: 20, duration: 400, delay: 300 }}>
+    <UtilityBar />
+  </div>
+  <ShareModal />
+{/if}
