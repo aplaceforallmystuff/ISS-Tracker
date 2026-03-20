@@ -9,8 +9,14 @@
   import { connect } from './lib/services/websocket.js';
   import { api } from './lib/services/api.js';
   import { crewData, crewLoading, crewError } from './lib/stores/crew.js';
+  import { theme } from './lib/stores/ui.js';
+  import { get } from 'svelte/store';
+  import UtilityBar from './lib/components/UtilityBar.svelte';
 
   onMount(() => {
+    const t = get(theme);
+    if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+
     connect();
 
     crewLoading.set(true);
@@ -27,3 +33,4 @@
 <CrewPanel />
 <PassesPanel />
 <SearchPanel />
+<UtilityBar />
