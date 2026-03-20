@@ -1,6 +1,7 @@
 <script>
   import { onMount } from 'svelte';
   import Map from './lib/components/Map.svelte';
+  import TelemetryCard from './lib/components/TelemetryCard.svelte';
   import { connect } from './lib/services/websocket.js';
   import { api } from './lib/services/api.js';
   import { crewData, crewLoading, crewError } from './lib/stores/crew.js';
@@ -17,3 +18,4 @@
 </script>
 
 <Map />
+<TelemetryCard />
